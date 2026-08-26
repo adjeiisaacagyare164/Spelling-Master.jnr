@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Spelling Master — An educational spelling adventure for Grade 7-9 students. Master vocabulary through an engaging campaign, achievements, and infinite challenges.">
+    <title>Spelling Master — Educational Spelling Adventure</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body data-theme="neon-blue">
+
+    <!-- ================================================================== -->
+    <!-- LOADING SCREEN -->
+    <!-- ================================================================== -->
+    <div id="loading-screen" class="screen active">
+        <div class="loading-container">
+            <div class="loading-logo">
+                <span class="logo-icon">📖</span>
+                <h1 class="logo-text">SPELLING<span class="accent">MASTER</span></h1>
+            </div>
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loading-bar"></div>
+            </div>
+            <p class="loading-text">Preparing your adventure...</p>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- WELCOME SCREEN (Name Entry / Welcome Back) -->
+    <!-- ================================================================== -->
+    <div id="welcome-screen" class="screen">
+        <div class="welcome-container glass-card">
+            <div class="welcome-header">
+                <span class="welcome-icon">🎮</span>
+                <h1>Welcome to <span class="accent">Spelling Master</span></h1>
+                <p class="subtitle">Your educational spelling adventure awaits</p>
+            </div>
+
+            <!-- New Player -->
+            <div id="new-player-section">
+                <div class="input-group">
+                    <label for="player-name-input">What's your name, Scholar?</label>
+                    <input type="text" id="player-name-input" placeholder="Enter your name..." maxlength="20"
+                        autocomplete="off">
+                </div>
+                <button id="start-adventure-btn" class="btn btn-primary btn-glow">
+                    <span class="btn-icon">🚀</span> Start Adventure
+                </button>
+            </div>
+
+            <!-- Returning Player -->
+            <div id="returning-player-section" style="display:none;">
+                <div class="welcome-back-info">
+                    <h2>Welcome back, <span id="wb-name" class="accent"></span>!</h2>
+                    <div class="wb-stats">
+                        <div class="wb-stat"><span class="wb-stat-icon" id="wb-rank-icon">🌱</span><span
+                                id="wb-rank">Beginner</span></div>
+                        <div class="wb-stat"><span class="wb-stat-icon">⭐</span><span id="wb-score">0</span> pts</div>
+                        <div class="wb-stat"><span class="wb-stat-icon">📚</span><span id="wb-words">0</span> words
+                        </div>
+                    </div>
+                </div>
+                <div class="welcome-actions">
+                    <button id="continue-game-btn" class="btn btn-primary btn-glow">
+                        <span class="btn-icon">▶️</span> Continue Adventure
+                    </button>
+                    <button id="new-game-btn" class="btn btn-secondary">
+                        <span class="btn-icon">🔄</span> New Game
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- MAIN MENU -->
+    <!-- ================================================================== -->
+    <div id="menu-screen" class="screen">
+        <div class="menu-container">
+            <div class="menu-header">
+                <h1 class="menu-title">SPELLING<span class="accent">MASTER</span></h1>
+                <div class="player-badge">
+                    <span id="menu-rank-icon" class="rank-icon">🌱</span>
+                    <span id="menu-player-name">Player</span>
+                    <span class="score-badge" id="menu-score">0</span>
+                </div>
+            </div>
+
+            <nav class="menu-grid">
+                <button class="menu-item" data-action="start-game" id="menu-start">
+                    <span class="menu-icon">⚔️</span>
+                    <span class="menu-label">Campaign</span>
+                    <span class="menu-desc">Continue your journey</span>
+                </button>
+                <button class="menu-item" data-action="infinite-mode" id="menu-infinite">
+                    <span class="menu-icon">♾️</span>
+                    <span class="menu-label">Infinite Mode</span>
+                    <span class="menu-desc" id="infinite-status">Complete campaign to unlock</span>
+                </button>
+                <button class="menu-item" data-action="daily-challenge" id="menu-daily">
+                    <span class="menu-icon">📅</span>
+                    <span class="menu-label">Daily Challenge</span>
+                    <span class="menu-desc">Today's special word</span>
+                </button>
+                <button class="menu-item" data-action="journal" id="menu-journal">
+                    <span class="menu-icon">📖</span>
+                    <span class="menu-label">Vocabulary Journal</span>
+                    <span class="menu-desc" id="journal-count">0 words collected</span>
+                </button>
+                <button class="menu-item" data-action="achievements" id="menu-achievements">
+                    <span class="menu-icon">🏆</span>
+                    <span class="menu-label">Achievements</span>
+                    <span class="menu-desc" id="achievement-progress">0/10 unlocked</span>
+                </button>
+                <button class="menu-item" data-action="stats" id="menu-stats">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-label">Statistics</span>
+                    <span class="menu-desc">Your performance data</span>
+                </button>
+                <button class="menu-item" data-action="highscores" id="menu-highscores">
+                    <span class="menu-icon">🥇</span>
+                    <span class="menu-label">High Scores</span>
+                    <span class="menu-desc">Hall of Fame</span>
+                </button>
+                <button class="menu-item" data-action="settings" id="menu-settings">
+                    <span class="menu-icon">⚙️</span>
+                    <span class="menu-label">Settings</span>
+                    <span class="menu-desc">Customize your experience</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- GAME SCREEN -->
+    <!-- ================================================================== -->
+    <div id="game-screen" class="screen">
+        <div class="game-container">
+            <!-- Top Bar -->
+            <div class="game-topbar">
+                <button class="btn btn-icon-only" id="game-back-btn" title="Back to Menu">←</button>
+                <div class="game-info-bar">
+                    <div class="info-item">
+                        <span class="info-label">Level</span>
+                        <span class="info-value" id="game-level">1</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Score</span>
+                        <span class="info-value" id="game-score">0</span>
+                    </div>
+                    <div class="info-item streak-display">
+                        <span class="info-label">Streak</span>
+                        <span class="info-value" id="game-streak">0</span>
+                        <span class="streak-fire" id="streak-fire" style="display:none">🔥</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar" id="game-progress-bar">
+                    <div class="progress-fill" id="game-progress-fill"></div>
+                </div>
+                <span class="progress-text" id="game-progress-text">0 / 10</span>
+            </div>
+
+            <!-- Level Info -->
+            <div class="level-banner" id="level-banner">
+                <span class="level-name" id="game-level-name">Level 1 — Daily Foundations</span>
+                <span class="level-category" id="game-category-badge">Daily Life</span>
+            </div>
+
+            <!-- Word Challenge Card -->
+            <div class="challenge-card glass-card" id="challenge-card">
+                <div class="challenge-header">
+                    <span class="challenge-label">Spell the word that matches:</span>
+                    <div class="difficulty-badge" id="difficulty-badge">
+                        <span class="diff-dots" id="diff-dots"></span>
+                    </div>
+                </div>
+
+                <div class="definition-box" id="definition-box">
+                    <p class="definition-text" id="definition-text"></p>
+                </div>
+
+                <!-- Word Length Indicator -->
+                <div class="word-length-display" id="word-length-display"></div>
+
+                <!-- Hints Area -->
+                <div class="hints-area" id="hints-area" style="display:none">
+                    <div class="hint-item" id="hint-first" style="display:none">
+                        <span class="hint-label">First letter:</span>
+                        <span class="hint-value" id="hint-first-val"></span>
+                    </div>
+                    <div class="hint-item" id="hint-last" style="display:none">
+                        <span class="hint-label">Last letter:</span>
+                        <span class="hint-value" id="hint-last-val"></span>
+                    </div>
+                    <div class="hint-item" id="hint-partial" style="display:none">
+                        <span class="hint-label">Pattern:</span>
+                        <span class="hint-value mono" id="hint-partial-val"></span>
+                    </div>
+                    <div class="hint-item" id="hint-strong" style="display:none">
+                        <span class="hint-label">Almost there:</span>
+                        <span class="hint-value mono" id="hint-strong-val"></span>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <input type="text" id="answer-input" class="answer-input" placeholder="Type your answer..."
+                        aria-label="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+                    <div class="input-actions">
+                        <button id="submit-answer-btn" class="btn btn-primary btn-glow">
+                            <span>Submit</span>
+                        </button>
+                        <button id="skip-word-btn" class="btn btn-warning">
+                            <span>Skip</span>
+                            <span class="skip-cost" id="skip-cost-display"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attempts Display -->
+                <div class="attempts-display" id="attempts-display">
+                    <span class="attempts-label">Attempts:</span>
+                    <div class="attempts-dots" id="attempts-dots"></div>
+                </div>
+
+                <!-- Feedback Area -->
+                <div class="feedback-area" id="feedback-area" style="display:none">
+                    <div class="feedback-content" id="feedback-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- EDUCATIONAL REVIEW SCREEN -->
+    <!-- ================================================================== -->
+    <div id="review-screen" class="screen">
+        <div class="review-container glass-card">
+            <div class="review-header">
+                <span class="review-icon">✅</span>
+                <h2>Correct! Word Learned</h2>
+            </div>
+
+            <div class="review-word">
+                <h1 id="review-word-text" class="accent"></h1>
+                <span class="review-pos" id="review-pos"></span>
+            </div>
+
+            <div class="review-details">
+                <div class="review-row">
+                    <span class="review-label">Definition</span>
+                    <p id="review-definition"></p>
+                </div>
+                <div class="review-row">
+                    <span class="review-label">Category</span>
+                    <span class="category-tag" id="review-category"></span>
+                </div>
+                <div class="review-row">
+                    <span class="review-label">Difficulty</span>
+                    <span id="review-difficulty"></span>
+                </div>
+                <div class="review-row">
+                    <span class="review-label">Example</span>
+                    <p class="example-text" id="review-example"></p>
+                </div>
+                <div class="review-row" id="review-synonyms-row" style="display:none">
+                    <span class="review-label">Synonyms</span>
+                    <p id="review-synonyms"></p>
+                </div>
+            </div>
+
+            <div class="review-score-summary">
+                <div class="score-earned">
+                    <span class="score-label">Points earned</span>
+                    <span class="score-value" id="review-points">+100</span>
+                </div>
+                <div class="bonus-list" id="review-bonuses"></div>
+            </div>
+
+            <button id="review-continue-btn" class="btn btn-primary btn-glow">
+                <span>Continue</span> →
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- FAILED WORD SCREEN -->
+    <!-- ================================================================== -->
+    <div id="failed-screen" class="screen">
+        <div class="failed-container glass-card">
+            <div class="failed-header">
+                <span class="failed-icon">📝</span>
+                <h2>Word Revealed — Keep Learning!</h2>
+            </div>
+
+            <div class="review-word">
+                <h1 id="failed-word-text" class="accent"></h1>
+            </div>
+
+            <div class="review-details">
+                <div class="review-row">
+                    <span class="review-label">Definition</span>
+                    <p id="failed-definition"></p>
+                </div>
+                <div class="review-row">
+                    <span class="review-label">Example</span>
+                    <p class="example-text" id="failed-example"></p>
+                </div>
+            </div>
+
+            <p class="encouragement">Don't worry — every attempt builds your knowledge! 💪</p>
+
+            <button id="failed-continue-btn" class="btn btn-primary btn-glow">
+                <span>Next Word</span> →
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- LEVEL COMPLETE SCREEN -->
+    <!-- ================================================================== -->
+    <div id="level-complete-screen" class="screen">
+        <div class="level-complete-container glass-card">
+            <div class="celebration-header">
+                <div class="confetti-burst" id="confetti-container"></div>
+                <span class="celebration-icon">🎉</span>
+                <h1>Level Complete!</h1>
+                <h2 id="lc-level-name" class="accent"></h2>
+            </div>
+
+            <div class="lc-stats">
+                <div class="lc-stat">
+                    <span class="lc-stat-value" id="lc-score">0</span>
+                    <span class="lc-stat-label">Level Score</span>
+                </div>
+                <div class="lc-stat">
+                    <span class="lc-stat-value" id="lc-words">0</span>
+                    <span class="lc-stat-label">Words Mastered</span>
+                </div>
+                <div class="lc-stat">
+                    <span class="lc-stat-value" id="lc-bonus">+500</span>
+                    <span class="lc-stat-label">Completion Bonus</span>
+                </div>
+            </div>
+
+            <button id="lc-continue-btn" class="btn btn-primary btn-glow">
+                <span>Next Level</span> →
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CAMPAIGN COMPLETE SCREEN -->
+    <!-- ================================================================== -->
+    <div id="campaign-complete-screen" class="screen">
+        <div class="campaign-complete-container glass-card">
+            <div class="celebration-header">
+                <span class="celebration-icon massive">👑</span>
+                <h1>Campaign <span class="accent">Complete!</span></h1>
+                <p class="subtitle">You are now a Spelling Master</p>
+            </div>
+
+            <div class="cc-stats">
+                <div class="cc-stat-row">
+                    <span class="cc-stat-icon">⭐</span>
+                    <span class="cc-stat-label">Total Score</span>
+                    <span class="cc-stat-value" id="cc-total-score">0</span>
+                </div>
+                <div class="cc-stat-row">
+                    <span class="cc-stat-icon">📚</span>
+                    <span class="cc-stat-label">Words Mastered</span>
+                    <span class="cc-stat-value" id="cc-total-words">0</span>
+                </div>
+                <div class="cc-stat-row">
+                    <span class="cc-stat-icon">🔥</span>
+                    <span class="cc-stat-label">Best Streak</span>
+                    <span class="cc-stat-value" id="cc-best-streak">0</span>
+                </div>
+                <div class="cc-stat-row">
+                    <span class="cc-stat-icon">🏆</span>
+                    <span class="cc-stat-label">Achievements</span>
+                    <span class="cc-stat-value" id="cc-achievements">0</span>
+                </div>
+                <div class="cc-stat-row">
+                    <span class="cc-stat-icon">👑</span>
+                    <span class="cc-stat-label">Rank</span>
+                    <span class="cc-stat-value" id="cc-rank">Master</span>
+                </div>
+            </div>
+
+            <div class="cc-unlocked">
+                <h3>🔓 Unlocked!</h3>
+                <div class="cc-unlock-items">
+                    <div class="cc-unlock-item">
+                        <span>👑</span> Campaign Champion Achievement
+                    </div>
+                    <div class="cc-unlock-item">
+                        <span>♾️</span> Infinite Mode
+                    </div>
+                    <div class="cc-unlock-item">
+                        <span>🏆</span> Master Rank
+                    </div>
+                </div>
+            </div>
+
+            <div class="cc-actions">
+                <button id="cc-infinite-btn" class="btn btn-primary btn-glow">
+                    <span class="btn-icon">♾️</span> Enter Infinite Mode
+                </button>
+                <button id="cc-menu-btn" class="btn btn-secondary">
+                    <span class="btn-icon">🏠</span> Main Menu
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- DAILY CHALLENGE SCREEN -->
+    <!-- ================================================================== -->
+    <div id="daily-screen" class="screen">
+        <div class="daily-container glass-card">
+            <div class="daily-header">
+                <span class="daily-icon">📅</span>
+                <h1>Daily Challenge</h1>
+                <p class="subtitle">Today's special word — <span class="accent">Double Points!</span></p>
+                <div class="daily-streak" id="daily-streak-display">
+                    <span>Daily Streak: </span><span id="daily-streak-count">0</span> 🔥
+                </div>
+            </div>
+
+            <!-- Daily challenge uses the same challenge card structure -->
+            <div id="daily-challenge-area">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div id="daily-completed-msg" style="display:none">
+                <div class="daily-done">
+                    <span class="daily-done-icon">✅</span>
+                    <h2>Today's Challenge Complete!</h2>
+                    <p>Come back tomorrow for a new word.</p>
+                </div>
+            </div>
+
+            <button id="daily-back-btn" class="btn btn-secondary">
+                ← Back to Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- VOCABULARY JOURNAL SCREEN -->
+    <!-- ================================================================== -->
+    <div id="journal-screen" class="screen">
+        <div class="journal-container">
+            <div class="journal-header">
+                <button class="btn btn-icon-only" id="journal-back-btn">←</button>
+                <h1>📖 Vocabulary Journal</h1>
+                <span class="journal-total" id="journal-total">0 words</span>
+            </div>
+
+            <div class="journal-controls">
+                <div class="search-box">
+                    <input type="text" id="journal-search" placeholder="Search words..." aria-label="Search words" autocomplete="off">
+                </div>
+                <div class="filter-controls">
+                    <select id="journal-category-filter" aria-label="Filter by Category" title="Filter by Category">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="journal-sort" aria-label="Sort Order" title="Sort Order">
+                        <option value="date">Newest First</option>
+                        <option value="alpha">A-Z</option>
+                        <option value="difficulty">Hardest First</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="journal-list" id="journal-list">
+                <div class="journal-empty" id="journal-empty">
+                    <span class="empty-icon">📝</span>
+                    <p>No words learned yet. Start playing to build your journal!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- ACHIEVEMENTS SCREEN -->
+    <!-- ================================================================== -->
+    <div id="achievements-screen" class="screen">
+        <div class="achievements-container">
+            <div class="achievements-header">
+                <button class="btn btn-icon-only" id="achievements-back-btn">←</button>
+                <h1>🏆 Achievements</h1>
+                <span class="achievement-counter" id="achievement-counter">0/10</span>
+            </div>
+
+            <div class="achievements-progress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="achievements-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="achievements-grid" id="achievements-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- STATISTICS SCREEN -->
+    <!-- ================================================================== -->
+    <div id="stats-screen" class="screen">
+        <div class="stats-container">
+            <div class="stats-header">
+                <button class="btn btn-icon-only" id="stats-back-btn">←</button>
+                <h1>📊 Statistics</h1>
+            </div>
+
+            <div class="stats-rank-card glass-card">
+                <span class="stats-rank-icon" id="stats-rank-icon">🌱</span>
+                <div class="stats-rank-info">
+                    <h2 id="stats-rank-name">Beginner</h2>
+                    <div class="next-rank-progress" id="next-rank-section">
+                        <span id="next-rank-label">Next: Student</span>
+                        <div class="progress-bar small">
+                            <div class="progress-fill" id="next-rank-fill"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="stats-total-score">
+                    <span class="total-score-value" id="stats-total-score">0</span>
+                    <span class="total-score-label">Total Score</span>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="stats-grid">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- HIGH SCORES SCREEN -->
+    <!-- ================================================================== -->
+    <div id="highscores-screen" class="screen">
+        <div class="highscores-container">
+            <div class="highscores-header">
+                <button class="btn btn-icon-only" id="highscores-back-btn">←</button>
+                <h1>🥇 High Scores</h1>
+            </div>
+            <div class="highscores-list" id="highscores-list">
+                <div class="highscores-empty">
+                    <span class="empty-icon">🏅</span>
+                    <p>No high scores yet. Keep playing!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- SETTINGS SCREEN -->
+    <!-- ================================================================== -->
+    <div id="settings-screen" class="screen">
+        <div class="settings-container glass-card">
+            <div class="settings-header">
+                <button class="btn btn-icon-only" id="settings-back-btn">←</button>
+                <h1>⚙️ Settings</h1>
+            </div>
+
+            <div class="settings-group">
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Animations</span>
+                        <span class="setting-desc">Enable visual effects and transitions</span>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-animations" checked aria-label="Animations" title="Animations">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-info">
+                        <span class="setting-label">Sound Effects</span>
+                        <span class="setting-desc">Enable audio feedback</span>
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-sound" checked aria-label="Sound Effects" title="Sound Effects">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-danger">
+                <h3>Danger Zone</h3>
+                <button id="reset-game-btn" class="btn btn-danger">
+                    🗑️ Reset All Progress
+                </button>
+            </div>
+
+            <div class="settings-about">
+                <h3>About</h3>
+                <p>Spelling Master v1.0</p>
+                <p>An educational spelling adventure for Grade 4-9 students.</p>
+                <p class="credits">Built with Flask, Python & JavaScript</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- ACHIEVEMENT POPUP (floats over any screen) -->
+    <!-- ================================================================== -->
+    <div id="achievement-popup" class="achievement-popup" style="display:none">
+        <div class="achievement-popup-content">
+            <span class="achievement-popup-icon" id="popup-ach-icon">🏆</span>
+            <div class="achievement-popup-info">
+                <span class="achievement-popup-label">Achievement Unlocked!</span>
+                <span class="achievement-popup-name" id="popup-ach-name"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================== -->
+    <!-- CONFIRM DIALOG -->
+    <!-- ================================================================== -->
+    <div id="confirm-dialog" class="modal-overlay" style="display:none">
+        <div class="modal glass-card">
+            <h2 id="confirm-title">Are you sure?</h2>
+            <p id="confirm-message"></p>
+            <div class="modal-actions">
+                <button id="confirm-yes" class="btn btn-danger">Yes</button>
+                <button id="confirm-no" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/animations.js"></script>
+    <script src="/static/js/game.js"></script>
+    <script src="/static/js/menu.js"></script>
+    <script src="/static/js/journal.js"></script>
+    <script src="/static/js/achievements.js"></script>
+    <script src="/static/js/stats.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
