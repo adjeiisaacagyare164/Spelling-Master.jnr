@@ -88,7 +88,7 @@ def load_player():
 
 def save_player(data):
     """Persist player data to JSON file."""
-    os.makedirs(DATA_DIR, exist_ok=True)
+    os.makedirs(os.path.dirname(PLAYER_DATA_PATH), exist_ok=True)
     data["profile"]["last_played"] = datetime.now().isoformat()
     with open(PLAYER_DATA_PATH, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)

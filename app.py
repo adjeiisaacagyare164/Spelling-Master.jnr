@@ -37,6 +37,8 @@ logger = logging.getLogger(__name__)
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
+VALID_MODES = {"campaign", "infinite", "daily"}
+
 # Ensure data directory exists
 os.makedirs(DATA_DIR, exist_ok=True)
 
@@ -71,9 +73,9 @@ def api_get_player():
 @app.route("/api/player", methods=["POST"])
 def api_save_player():
     """Save player data."""
-    data = request.get_json()
-    if not data:
-        return jsonify({"error": "No data provided"}), 400
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
     save_player(data)
     return jsonify({"status": "saved"})
 
@@ -88,8 +90,14 @@ def api_reset_player():
 @app.route("/api/player/set-name", methods=["POST"])
 def api_set_name():
     """Set or update player name."""
-    data = request.get_json()
-    name = data.get("name", "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+
+    name = data.get("name", "")
+    if not isinstance(name, str):
+        return jsonify({"error": "Name must be text"}), 400
+    name = name.strip()
     if not name:
         return jsonify({"error": "Name is required"}), 400
 
@@ -207,15 +215,42 @@ def api_validate_answer():
     Validate a player's spelling answer.
     Body: { word_id, answer, attempt, mode, is_daily, used_hints }
     """
-    data = request.get_json()
-    word_id = data.get("word_id", "")
-    answer = data.get("answer", "")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+
+    word_id = data.get("word_id")
+    answer = data.get("answer")
     attempt = data.get("attempt", 1)
     mode = data.get("mode", "campaign")
     is_daily = data.get("is_daily", False)
     used_hints = data.get("used_hints", False)
 
+    if not isinstance(word_id, str) or not word_id.strip():
+        return jsonify({"error": "A valid word_id is required"}), 400
+    if not isinstance(answer, str):
+        return jsonify({"error": "Answer must be text"}), 400
+    if mode not in VALID_MODES:
+        return jsonify({"error": "Invalid game mode"}), 400
+    if not isinstance(attempt, int) or isinstance(attempt, bool) or not 1 <= attempt <= MAX_ATTEMPTS:
+        return jsonify({"error": f"Attempt must be between 1 and {MAX_ATTEMPTS}"}), 400
+    if not isinstance(is_daily, bool) or not isinstance(used_hints, bool):
+        return jsonify({"error": "is_daily and used_hints must be boolean"}), 400
+    if is_daily != (mode == "daily"):
+        return jsonify({"error": "Daily flag does not match game mode"}), 400
+
     player = load_player()
+    word_entry = _find_word_entry(word_id)
+    if not _word_exists(word_id):
+        return jsonify({"error": "Unknown word"}), 404
+
+    if mode == "daily":
+        daily_word = vocab_db.get_daily_word()
+        if not daily_word or daily_word["word"].lower() != word_id.lower():
+            return jsonify({"error": "Word is not today's challenge"}), 400
+        if not is_daily_challenge_available(player):
+            return jsonify({"error": "Today's challenge is already complete"}), 409
+
     correct = check_answer(answer, word_id)
 
     result = {
@@ -250,7 +285,6 @@ def api_validate_answer():
         result["bonuses"] = bonuses
 
         # Add to journal
-        word_entry = _find_word_entry(word_id)
         if word_entry:
             add_to_journal(player, word_entry)
 
@@ -279,7 +313,7 @@ def api_validate_answer():
             if player["streak"]["current"] > player["infinite_mode"].get("best_streak", 0):
                 player["infinite_mode"]["best_streak"] = player["streak"]["current"]
 
-        elif is_daily:
+        elif mode == "daily":
             complete_daily_challenge(player)
 
         # Update rank
@@ -359,11 +393,26 @@ def api_validate_answer():
 @app.route("/api/vocabulary/skip", methods=["POST"])
 def api_skip_word():
     """Skip the current word at a score cost."""
-    data = request.get_json()
-    word_id = data.get("word_id", "")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+
+    word_id = data.get("word_id")
     mode = data.get("mode", "campaign")
+    if not isinstance(word_id, str) or not word_id.strip():
+        return jsonify({"error": "A valid word_id is required"}), 400
+    if mode not in VALID_MODES:
+        return jsonify({"error": "Invalid game mode"}), 400
+    if not _word_exists(word_id):
+        return jsonify({"error": "Unknown word"}), 404
 
     player = load_player()
+    if mode == "daily":
+        daily_word = vocab_db.get_daily_word()
+        if not daily_word or daily_word["word"].lower() != word_id.lower():
+            return jsonify({"error": "Word is not today's challenge"}), 400
+        if not is_daily_challenge_available(player):
+            return jsonify({"error": "Today's challenge is already complete"}), 409
     cost = calculate_skip_cost(player["score"])
     player["score"] = max(0, player["score"] - cost)
     player["stats"]["total_score"] = player["score"]
@@ -392,12 +441,21 @@ def api_skip_word():
 @app.route("/api/vocabulary/hint", methods=["POST"])
 def api_get_hint():
     """Get hints for the current word."""
-    data = request.get_json()
-    word_id = data.get("word_id", "")
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+
+    word_id = data.get("word_id")
     attempts_remaining = data.get("attempts_remaining", MAX_ATTEMPTS)
+    if not isinstance(word_id, str) or not word_id.strip():
+        return jsonify({"error": "A valid word_id is required"}), 400
+    if not isinstance(attempts_remaining, int) or isinstance(attempts_remaining, bool) or not 1 <= attempts_remaining <= MAX_ATTEMPTS:
+        return jsonify({"error": f"attempts_remaining must be between 1 and {MAX_ATTEMPTS}"}), 400
 
     word_entry = _find_word_entry(word_id)
-    definition = word_entry.get("definition", "") if word_entry else ""
+    if word_entry.get("word", "").lower() != word_id.lower():
+        return jsonify({"error": "Unknown word"}), 404
+    definition = word_entry.get("definition", "")
     hints = get_hint(word_id, attempts_remaining, definition)
     return jsonify(hints)
 
@@ -548,8 +606,14 @@ def api_highscores():
 @app.route("/api/word/enrich", methods=["POST"])
 def api_enrich_word():
     """Fetch enriched data for a word from the Dictionary API."""
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required"}), 400
+
     word = data.get("word", "")
+    if not isinstance(word, str):
+        return jsonify({"error": "Word must be text"}), 400
+    word = word.strip()
     if not word:
         return jsonify({"error": "No word provided"}), 400
 
@@ -594,6 +658,11 @@ def _find_word_entry(word_id):
         if w["word"].lower() == word_id.lower():
             return w
     return {"word": word_id, "definition": "", "category": "General", "difficulty": 1, "example": ""}
+
+
+def _word_exists(word_id):
+    """Return whether a word exists in the bundled or imported vocabulary."""
+    return any(w.get("word", "").lower() == word_id.lower() for w in vocab_db.all_words)
 
 
 # ---------------------------------------------------------------------------

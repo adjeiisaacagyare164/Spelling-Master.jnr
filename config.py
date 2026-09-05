@@ -9,7 +9,16 @@ import os
 # Paths
 # ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+SOURCE_DATA_DIR = os.path.join(BASE_DIR, "data")
+BUNDLED_VOCAB_DB_PATH = os.path.join(SOURCE_DATA_DIR, "vocabulary_db.json")
+
+# Vercel's deployed filesystem is read-only except for /tmp. Keep the bundled
+# vocabulary in the deployment and place runtime-generated files in /tmp.
+if os.environ.get("VERCEL"):
+    DATA_DIR = os.path.join("/tmp", "spelling-master")
+else:
+    DATA_DIR = SOURCE_DATA_DIR
+
 VOCAB_DB_PATH = os.path.join(DATA_DIR, "vocabulary_db.json")
 PLAYER_DATA_PATH = os.path.join(DATA_DIR, "player_data.json")
 DAILY_CHALLENGE_PATH = os.path.join(DATA_DIR, "daily_challenge.json")

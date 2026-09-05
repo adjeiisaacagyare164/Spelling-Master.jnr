@@ -8,7 +8,7 @@ import os
 import random
 from datetime import datetime
 
-from config import VOCAB_DB_PATH, DATA_DIR
+from config import BUNDLED_VOCAB_DB_PATH, VOCAB_DB_PATH, DATA_DIR
 
 
 class VocabularyDB:
@@ -19,9 +19,10 @@ class VocabularyDB:
 
     def _load(self):
         """Load vocabulary from JSON file."""
-        if os.path.exists(VOCAB_DB_PATH):
+        source_path = VOCAB_DB_PATH if os.path.exists(VOCAB_DB_PATH) else BUNDLED_VOCAB_DB_PATH
+        if os.path.exists(source_path):
             try:
-                with open(VOCAB_DB_PATH, "r", encoding="utf-8") as f:
+                with open(source_path, "r", encoding="utf-8") as f:
                     return json.load(f)
             except (json.JSONDecodeError, IOError):
                 return {"words": [], "imported_words": [], "last_updated": ""}

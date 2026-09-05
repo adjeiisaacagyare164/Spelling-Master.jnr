@@ -1500,6 +1500,35 @@ h1, h2, h3, h4, h5, h6 {
     gap: 0.4rem;
 }
 
+.settings-about a {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color var(--transition-speed);
+}
+
+.settings-about a:hover,
+.settings-about a:focus-visible {
+    color: var(--text-main);
+    text-decoration: underline;
+}
+
+.report-link {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-top: 0.6rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    background: rgba(255, 255, 255, 0.04);
+    font-weight: 600;
+}
+
+.report-link:hover,
+.report-link:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+}
+
 /* ---------------------------------------------------------------------------
    Achievement Unlock Popup
    --------------------------------------------------------------------------- */
